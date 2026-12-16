@@ -38,7 +38,7 @@ fn main() {
 
     // When adding new crates, also add the crate to the crate list in
     // https://github.com/rust-lang/team/blob/main/repos/rust-analyzer/rustc-auto-publish.toml
-    let target_crates = vec![
+    let mut target_crates = vec![
         RustcApCrate {
             name: "rustc_abi",
             dir: "compiler/rustc_abi",
@@ -88,6 +88,16 @@ fn main() {
             dir: "compiler/rustc_unicode",
         },
     ];
+
+    target_crates.retain(|RustcApCrate { name, dir }| {
+        let path = dst.join(dir);
+        if !path.exists() {
+            eprintln!("WARNING: Crate `{name}` does not exist.");
+            false
+        } else {
+            true
+        }
+    });
 
     eprintln!("learning about the dependency graph");
     let rustc_packages = get_rustc_packages(&target_crates, &dst);
